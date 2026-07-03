@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Cinta - Untuk Pacarku ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(4px);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        /* Game 1: Catch Hearts */
+        .game-1 {
+            display: none;
+        }
+
+        .game-1.active {
+            display: block;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        #gameCanvas {
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border: 3px solid #ff1744;
+            border-radius: 10px;
+            display: block;
+            margin: 20px auto;
+            cursor: none;
+        }
+
+        .game-instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* Game 2: Memory Game */
+        .game-2 {
+            display: none;
+        }
+
+        .game-2.active {
+            display: block;
+        }
+
+        .memory-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #ff1744 0%, #ff5252 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 32px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(255, 23, 68, 0.4);
+        }
+
+        .memory-card:hover:not(.matched) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 23, 68, 0.6);
+        }
+
+        .memory-card.flipped {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.matched {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            cursor: default;
+        }
+
+        /* Game 3: Riddle */
+        .game-3 {
+            display: none;
+        }
+
+        .game-3.active {
+            display: block;
+        }
+
+        .riddle-text {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .riddle-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ff1744;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            margin: 15px 0;
+        }
+
+        .riddle-input:focus {
+            outline: none;
+            border-color: #ffeb3b;
+            box-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+        }
+
+        .riddle-hint {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 10px;
+            font-style: italic;
+            color: #ffeb3b;
+        }
+
+        /* Game Selector */
+        .game-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .game-btn {
+            padding: 10px 20px;
+            border: 2px solid #ff1744;
+            background: transparent;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .game-btn:hover {
+            background: #ff1744;
+            transform: scale(1.05);
+        }
+
+        .game-btn.active {
+            background: #ff1744;
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.6);
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            background: #ff1744;
+            color: white;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 23, 68, 0.6);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success {
+            background: rgba(76, 175, 80, 0.3);
+            border: 2px solid #4caf50;
+        }
+
+        .error {
+            background: rgba(255, 23, 68, 0.3);
+            border: 2px solid #ff1744;
+        }
+
+        /* Confetti */
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .score-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .memory-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>💕 Game Cinta 💕</h1>
+        <p class="subtitle">Untuk orang yang aku sayangi</p>
+
+        <div class="game-selector">
+            <button class="game-btn active" onclick="selectGame(1)">🎮 Tangkap Hati</button>
+            <button class="game-btn" onclick="selectGame(2)">🧩 Memory Game</button>
+            <button class="game-btn" onclick="selectGame(3)">❓ Tebakan Cinta</button>
+        </div>
+
+        <!-- Game 1: Catch Hearts -->
+        <div class="game-1 active">
+            <div class="game-instructions">
+                🎯 Tangkap sebanyak mungkin hati yang jatuh! Mainkan selama 30 detik.
+            </div>
+            <div class="game-info">
+                <span>Score: <strong id="score1">0</strong></span>
+                <span>Waktu: <strong id="timer1">30</strong>s</span>
+            </div>
+            <canvas id="gameCanvas" width="500" height="400"></canvas>
+            <div class="button-group">
+                <button onclick="startGame1()">Mulai Game</button>
+                <button onclick="resetGame1()">Reset</button>
+            </div>
+            <div class="message" id="message1"></div>
+        </div>
+
+        <!-- Game 2: Memory Game -->
+        <div class="game-2">
+            <div class="game-instructions">
+                🧩 Temukan pasangan kartu yang sama! Ingat posisi emoji cinta.
+            </div>
+            <div class="memory-stats">
+                <span>Gerakan: <strong id="moves">0</strong></span>
+                <span>Pasangan: <strong id="matches">0</strong>/8</span>
+            </div>
+            <div class="memory-grid" id="memoryGrid"></div>
+            <div class="button-group">
+                <button onclick="startGame2()">Mulai Game</button>
+            </div>
+            <div class="message" id="message2"></div>
+        </div>
+
+        <!-- Game 3: Riddle -->
+        <div class="game-3">
+            <div class="game-instructions">
+                ❓ Jawab pertanyaan tentang hubungan kita! (Bebas menjawab apapun dengan jujur)
+            </div>
+            <div class="riddle-text" id="riddleText"></div>
+            <input type="text" class="riddle-input" id="riddleAnswer" placeholder="Masukkan jawaban...">
+            <div class="riddle-hint" id="riddleHint"></div>
+            <div class="button-group">
+                <button onclick="checkRiddleAnswer()">Periksa Jawaban</button>
+                <button onclick="nextRiddle()">Pertanyaan Berikutnya</button>
+            </div>
+            <div class="message" id="message3"></div>
+            <div style="margin-top: 20px;">
+                <span class="score-display">Pertanyaan: <strong id="riddleScore">1</strong>/3</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME 1: CATCH HEARTS ====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let game1State = {
+            score: 0,
+            timeLeft: 30,
+            isPlaying: false,
+            basket: { x: canvas.width / 2, y: canvas.height - 40, width: 60, height: 40 },
+            hearts: [],
+            mouseX: canvas.width / 2
+        };
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            game1State.mouseX = e.clientX - rect.left;
+        });
+
+        function drawGame1() {
+            // Clear canvas
+            ctx.fillStyle = 'rgba(102, 126, 234, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw basket
+            game1State.basket.x = game1State.mouseX - game1State.basket.width / 2;
+            ctx.fillStyle = '#ff1744';
+            ctx.fillRect(game1State.basket.x, game1State.basket.y, game1State.basket.width, game1State.basket.height);
+            ctx.font = '20px Arial';
+            ctx.fillText('❤️', game1State.basket.x + 18, game1State.basket.y + 28);
+
+            // Draw and update hearts
+            for (let i = game1State.hearts.length - 1; i >= 0; i--) {
+                const heart = game1State.hearts[i];
+                heart.y += heart.speed;
+                
+                ctx.font = '30px Arial';
+                ctx.fillText('💕', heart.x, heart.y);
+
+                // Check collision
+                if (heart.y > game1State.basket.y - 20 &&
+                    heart.y < game1State.basket.y + 40 &&
+                    heart.x > game1State.basket.x - 20 &&
+                    heart.x < game1State.basket.x + game1State.basket.width + 20) {
+                    game1State.score++;
+                    game1State.hearts.splice(i, 1);
+                    playSound();
+                } else if (heart.y > canvas.height) {
+                    game1State.hearts.splice(i, 1);
+                }
+            }
+
+            // Draw score
+            ctx.fillStyle = '#ffeb3b';
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText(`Score: ${game1State.score}`, 10, 30);
+
+            document.getElementById('score1').textContent = game1State.score;
+        }
+
+        function spawnHeart() {
+            const heart = {
+                x: Math.random() * (canvas.width - 30),
+                y: -30,
+                speed: Math.random() * 2 + 2
+            };
+            game1State.hearts.push(heart);
+        }
+
+        function animateGame1() {
+            if (game1State.isPlaying) {
+                drawGame1();
+                requestAnimationFrame(animateGame1);
+            }
+        }
+
+        function startGame1() {
+            if (game1State.isPlaying) return;
+            
+            game1State.isPlaying = true;
+            game1State.score = 0;
+            game1State.timeLeft = 30;
+            game1State.hearts = [];
+            document.getElementById('message1').textContent = '';
+            
+            animateGame1();
+
+            const spawnInterval = setInterval(() => {
+                if (game1State.isPlaying) spawnHeart();
+            }, 500);
+
+            const timerInterval = setInterval(() => {
+                game1State.timeLeft--;
+                document.getElementById('timer1').textContent = game1State.timeLeft;
+
+                if (game1State.timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    clearInterval(spawnInterval);
+                    endGame1();
+                }
+            }, 1000);
+        }
+
+        function endGame1() {
+            game1State.isPlaying = false;
+            const msg = document.getElementById('message1');
+            msg.className = 'message success';
+            msg.textContent = `🎉 Permainan Selesai! Skor Akhir: ${game1State.score} Hati! Bagus sekali! 💕`;
+            createConfetti();
+        }
+
+        function resetGame1() {
+            game1State.isPlaying = false;
+            game1State.score = 0;
+            game1State.timeLeft = 30;
+            game1State.hearts = [];
+            document.getElementById('score1').textContent = '0';
+            document.getElementById('timer1').textContent = '30';
+            document.getElementById('message1').textContent = '';
+            ctx.fillStyle = 'rgba(102, 126, 234, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // ==================== GAME 2: MEMORY GAME ====================
+        const emojis = ['❤️', '😍', '💑', '💐', '🌹', '💍', '💋', '👑'];
+        let game2State = {
+            cards: [],
+            flipped: [],
+            matches: 0,
+            moves: 0,
+            isProcessing: false
+        };
+
+        function initGame2() {
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+            game2State.cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+            game2State.flipped = [];
+            game2State.matches = 0;
+            game2State.moves = 0;
+            document.getElementById('matches').textContent = '0/8';
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('message2').textContent = '';
+
+            game2State.cards.forEach((emoji, index) => {
+                const card = document.createElement('button');
+                card.className = 'memory-card';
+                card.dataset.index = index;
+                card.dataset.emoji = emoji;
+                card.textContent = '?';
+                card.onclick = () => flipCard(index, card);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(index, element) {
+            if (game2State.isProcessing || game2State.flipped.includes(index)) return;
+            
+            game2State.flipped.push(index);
+            element.textContent = game2State.cards[index];
+            element.classList.add('flipped');
+
+            if (game2State.flipped.length === 2) {
+                game2State.isProcessing = true;
+                game2State.moves++;
+                document.getElementById('moves').textContent = game2State.moves;
+
+                setTimeout(() => {
+                    checkMatch();
+                    game2State.isProcessing = false;
+                }, 1000);
+            }
+        }
+
+        function checkMatch() {
+            const [index1, index2] = game2State.flipped;
+            const cards = document.querySelectorAll('.memory-card');
+
+            if (game2State.cards[index1] === game2State.cards[index2]) {
+                cards[index1].classList.add('matched');
+                cards[index2].classList.add('matched');
+                game2State.matches++;
+                document.getElementById('matches').textContent = `${game2State.matches}/8`;
+                playSound();
+
+                if (game2State.matches === 8) {
+                    const msg = document.getElementById('message2');
+                    msg.className = 'message success';
+                    msg.textContent = `🎉 Kamu menang dalam ${game2State.moves} gerakan! Hebat! 💕`;
+                    createConfetti();
+                }
+            } else {
+                cards[index1].classList.remove('flipped');
+                cards[index2].classList.remove('flipped');
+                cards[index1].textContent = '?';
+                cards[index2].textContent = '?';
+            }
+            game2State.flipped = [];
+        }
+
+        function startGame2() {
+            initGame2();
+        }
+
+        // ==================== GAME 3: RIDDLE ====================
+        // ⭐ SEKARANG KAMU BISA MENGEDIT JAWABAN DENGAN LEBIH FLEKSIBEL!
+        // MODE 1: Jawaban spesifik (harus sesuai dengan salah satu keyword)
+        // MODE 2: Jawaban bebas (terima semua jawaban yang tidak kosong)
+        // MODE 3: Jawaban dengan range karakter (validasi panjang minimal)
+
+        const riddles = [
+            {
+                text: "Apa yang membuat hari-hariku lebih cerah?",
+                // MODE 1: Cek jika jawaban mengandung kata-kata tertentu
+                type: "keyword",
+                answers: ['kamu', 'dirimu'],
+                hint: "💡 Petunjuk: Itu adalah seseorang yang spesial..."
+            },
+            {
+                text: "Siapa yang paling aku sayangi?",
+                // MODE 2: Terima jawaban apa saja yang jujur! (minimal 3 karakter)
+                type: "free",
+                minLength: 3,
+                hint: "💡 Petunjuk: Jawab dengan jujur dari hati mu..."
+            },
+            {
+                text: "Apa yang aku harapkan setiap hari?",
+                // MODE 3: Cek dengan multiple keyword atau exact match
+                type: "flexible",
+                answers: ['melihat', 'bersama', 'denganmu', 'denganmu'],
+                hint: "💡 Petunjuk: Sesuatu yang berkaitan dengan kita berdua..."
+            }
+        ];
+
+        let game3State = {
+            currentRiddle: 0,
+            score: 0,
+            responses: []  // Simpan semua jawaban
+        };
+
+        function displayRiddle() {
+            const riddle = riddles[game3State.currentRiddle];
+            document.getElementById('riddleText').textContent = riddle.text;
+            document.getElementById('riddleAnswer').value = '';
+            document.getElementById('riddleHint').textContent = riddle.hint || '';
+            document.getElementById('message3').textContent = '';
+            document.getElementById('riddleScore').textContent = (game3State.currentRiddle + 1);
+        }
+
+        function checkRiddleAnswer() {
+            const answer = document.getElementById('riddleAnswer').value.trim();
+            const riddle = riddles[game3State.currentRiddle];
+            const msg = document.getElementById('message3');
+
+            // Validasi jawaban kosong
+            if (!answer) {
+                msg.className = 'message error';
+                msg.textContent = '⚠️ Jawaban tidak boleh kosong! Silakan tulis jawaban Anda.';
+                return;
+            }
+
+            let isCorrect = false;
+            const answerLower = answer.toLowerCase();
+
+            // Cek berdasarkan tipe riddle
+            if (riddle.type === "keyword") {
+                // MODE 1: Harus mengandung salah satu keyword
+                isCorrect = riddle.answers.some(ans => answerLower.includes(ans));
+            } else if (riddle.type === "free") {
+                // MODE 2: Terima jawaban apa saja, cek panjang minimal
+                isCorrect = answer.length >= riddle.minLength;
+            } else if (riddle.type === "flexible") {
+                // MODE 3: Cek dengan keyword yang lebih fleksibel
+                isCorrect = riddle.answers.some(ans => answerLower.includes(ans));
+            }
+
+            // Simpan jawaban
+            game3State.responses.push({
+                pertanyaan: riddle.text,
+                jawaban: answer
+            });
+
+            if (isCorrect) {
+                game3State.score++;
+                msg.className = 'message success';
+                msg.textContent = '✅ Jawaban benar! Aku benar-benar menyayangimu! 💕';
+                playSound();
+            } else {
+                msg.className = 'message error';
+                msg.textContent = '❌ Jawaban belum tepat. Coba lagi atau lanjut ke pertanyaan berikutnya!';
+            }
+        }
+
+        function nextRiddle() {
+            game3State.currentRiddle++;
+            if (game3State.currentRiddle >= riddles.length) {
+                const msg = document.getElementById('message3');
+                msg.className = 'message success';
+                msg.textContent = `🎉 Selesai! Skor akhir: ${game3State.score}/3. Aku sayang kamu! 💕\n\nSemua jawaban kamu telah tersimpan. Terima kasih telah menjujur! 💕`;
+                
+                // Log semua jawaban ke console (opsional)
+                console.log('📝 Semua Jawaban:', game3State.responses);
+                
+                createConfetti();
+                return;
+            }
+            displayRiddle();
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function selectGame(gameNum) {
+            // Hide all games
+            document.querySelectorAll('.game-1, .game-2, .game-3').forEach(g => g.classList.remove('active'));
+            document.querySelectorAll('.game-btn').forEach(b => b.classList.remove('active'));
+
+            // Show selected game
+            document.querySelector(`.game-${gameNum}`).classList.add('active');
+            document.querySelectorAll('.game-btn')[gameNum - 1].classList.add('active');
+
+            if (gameNum === 3) {
+                game3State.currentRiddle = 0;
+                game3State.score = 0;
+                game3State.responses = [];
+                document.getElementById('riddleScore').textContent = '1';
+                displayRiddle();
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 30; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.textContent = '❤️';
+                piece.style.left = Math.random() * window.innerWidth + 'px';
+                piece.style.top = '-10px';
+                piece.style.fontSize = Math.random() * 20 + 20 + 'px';
+                piece.style.opacity = Math.random() * 0.7 + 0.3;
+                
+                document.body.appendChild(piece);
+                
+                const duration = Math.random() * 3 + 2;
+                piece.style.animation = `confetti-fall ${duration}s linear`;
+                
+                setTimeout(() => piece.remove(), duration * 1000);
+            }
+        }
+
+        function playSound() {
+            // Simple beep sound using Web Audio API
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        // Initialize riddle game
+        displayRiddle();
+
+        // Draw initial canvas
+        ctx.fillStyle = 'rgba(102, 126, 234, 0.3)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    </script>
+</body>
+</html>
