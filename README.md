@@ -1,2 +1,1 @@
-# gamecintauntukzura
-game untuk pacar saya
+# gamecinta
